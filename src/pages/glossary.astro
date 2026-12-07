@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { cards } from '../data/cards';
+import { href } from '../lib/url';
+
+const lessons = await getCollection('lessons');
+const lessonSlugs = new Set(lessons.map((l) => l.id.replace(/\.mdx$/, '')));
+const rows = [
+  ...lessons.map((l) => ({
+    slug: l.id.replace(/\.mdx$/, ''),
+    title: l.data.title,
+    script: l.data.script,
+    lang: l.data.lang,
+    pronunciation: l.data.pronunciation,
+    meaning: l.data.meaning,
+    flags: l.data.flags,
+    kind: 'Lesson',
+  })),
+  ...cards
+    .filter((c) => !lessonSlugs.has(c.slug))
+    .map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      script: c.script,
+      lang: c.lang,
+      pronunciation: c.pronunciation,
+      meaning: c.meaning,
+      flags: c.flags ?? [],
+      kind: 'Card',
+    })),
+].sort((a, b) => a.title.localeCompare(b.title));
+---
+<Base title="Glossary" description="Every term in the course, with script, pronunciation and flags.">
+  <div class="wrap" data-pagefind-body>
+    <h1>Glossary</h1>
+    <p class="lede">{rows.length} entries. Lessons are the long pages. Cards are the short ones.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Term</th>
+          <th>Script</th>
+          <th>Hint</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td><a href={href(`/lifestyles/${row.slug}/`)}>{row.title}</a><br /><span class="note">{row.kind}{row.flags?.length ? ` · ${row.flags.join(', ')}` : ''}</span></td>
+            <td>{row.script ? <span lang={row.lang}>{row.script}</span> : '—'}</td>
+            <td>{row.pronunciation}</td>
+            <td>{row.meaning}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>

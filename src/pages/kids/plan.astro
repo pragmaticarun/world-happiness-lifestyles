@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { kidsPlan } from '../../data/plan';
+import { href } from '../../lib/url';
+---
+<Base title="Kids’ 30-day plan" description="A simpler 30-day plan for about ages 8 to 12. Ticks stay on this device.">
+  <div class="wrap" data-plan-key="wow-kids-plan">
+    <p class="crumbs"><a href={href('/kids/')}>Kids</a> / 30 days</p>
+    <h1>Thirty days for kids</h1>
+    <p class="lede">Short, kind, and doable after school. A grown-up should be nearby for walks and for anything hot.</p>
+    <p class="no-print">
+      <button type="button" class="btn" id="print-plan">Print</button>
+      <button type="button" class="btn" id="clear-plan">Clear ticks</button>
+      <span id="streak" class="note"></span>
+    </p>
+    <ol>
+      {kidsPlan.map((item) => (
+        <li class="card plan-day">
+          <label class="check-row">
+            <input type="checkbox" data-day={item.day} />
+            <span><strong>Day {item.day}. {item.title}</strong></span>
+          </label>
+          <p>{item.text}</p>
+          <p class="note">{item.chennai}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<script>
+  import '../../scripts/plan-run.ts';
+</script>

@@ -1,0 +1,19 @@
+---
+/** Only figures this build verified: Finland 7.764 (official 2026 news). Ranks as text, not forced onto the same scale. */
+const score = 7.764;
+const width = 360;
+const bar = (score / 10) * width;
+---
+<figure>
+  <svg viewBox="0 0 420 120" role="img" aria-labelledby="whr-title whr-desc">
+    <title id="whr-title">Finland life-evaluation score in the 2026 World Happiness Report</title>
+    <desc id="whr-desc">A single bar showing Finland at 7.764 out of 10. Other countries are not plotted as scores on this page.</desc>
+    <rect x="40" y="36" width={width} height="28" fill="#e4d8c8" rx="6" />
+    <rect x="40" y="36" width={bar} height="28" fill="#1e4d40" rx="6" />
+    <text x="40" y="24" fill="currentColor" font-size="16">Finland, life evaluation 7.764 / 10</text>
+    <text x="40" y="88" fill="currentColor" font-size="14">Source: World Happiness Report 2026 news page. Not a mood score.</text>
+  </svg>
+  <figcaption class="note">
+    Costa Rica’s 2026 rank is 4th (official news; score not plotted here). India is 116th of 147, as reported by The Hindu on 19 March 2026, from 118th in 2025. Ranks are not drawn as if they were the same kind of number as Finland’s score.
+  </figcaption>
+</figure>

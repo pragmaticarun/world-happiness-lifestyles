@@ -1,0 +1,92 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Motif from '../../components/Motif.astro';
+import EvidenceBadge from '../../components/EvidenceBadge.astro';
+import Flags from '../../components/Flags.astro';
+import CareBanner from '../../components/CareBanner.astro';
+import { cards } from '../../data/cards';
+import { regionById } from '../../data/regions';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  const lessonSlugs = new Set(lessons.map((l) => l.id.replace(/\.mdx$/, '')));
+  return [
+    ...lessons.map((l) => ({ params: { slug: l.id.replace(/\.mdx$/, '') }, props: { kind: 'lesson' as const } })),
+    ...cards
+      .filter((c) => !lessonSlugs.has(c.slug))
+      .map((c) => ({ params: { slug: c.slug }, props: { kind: 'card' as const } })),
+  ];
+}
+
+const { slug } = Astro.params;
+const { kind } = Astro.props;
+const lesson = kind === 'lesson' ? await getEntry('lessons', slug!) : undefined;
+const card = cards.find((c) => c.slug === slug);
+if (kind === 'lesson' && !lesson) throw new Error(`Missing lesson ${slug}`);
+if (kind === 'card' && !card) throw new Error(`Missing card ${slug}`);
+
+const data = lesson ? lesson.data : card!;
+const region = regionById(data.region);
+const rendered = lesson ? await render(lesson) : null;
+const related = data.related ?? [];
+---
+<Base title={data.title} description={data.meaning}>
+  <article class="wrap prose" data-pagefind-body>
+    <p class="crumbs">
+      <a href={href('/')}>Home</a> /
+      {region && <a href={href(`/regions/${region.id}/`)}>{region.name}</a>} /
+      <span>{data.title}</span>
+    </p>
+    <p class="kicker">{kind === 'lesson' ? 'Full lesson' : 'Short card'}</p>
+    <h1>{data.title}</h1>
+    {data.script && (
+      <p class="script-term"><span lang={data.lang}>{data.script}</span></p>
+    )}
+    <p class="lede">{data.meaning}</p>
+    <div class="badges">
+      <EvidenceBadge grade={'evidence' in data ? data.evidence : undefined} />
+      <Flags flags={data.flags} />
+    </div>
+    <p class="note">Pronounced roughly “{data.pronunciation}”. Pronunciations are English hints, not a phonetic standard.</p>
+    <CareBanner care={'care' in data ? data.care : undefined} sacredFlag={data.flags?.includes('sacred')} />
+    {'unverified' in data && data.unverified && (
+      <div class="banner"><strong>Not fully verified.</strong> {data.unverified}</div>
+    )}
+    <div class="glance">
+      <Motif name={data.motif} title={data.title} />
+      <div>
+        {kind === 'card' && <p>{card!.summary}</p>}
+        {kind === 'lesson' && (
+          <p><a href={href(`/kids/lifestyles/${slug}/`)}>Kids’ version of this lesson</a> — written for about ages 8 to 12.</p>
+        )}
+      </div>
+    </div>
+    {rendered && <rendered.Content />}
+    {kind === 'lesson' && lesson && (
+      <section>
+        <h2>Sources and further reading</h2>
+        <ul>
+          {lesson.data.sources.map((source) => (
+            <li>
+              {source.href ? <a href={source.href}>{source.citation}</a> : source.citation}
+              {source.note && <span class="note"> {source.note}</span>}
+            </li>
+          ))}
+        </ul>
+        {lesson.data.sources.length === 0 && <p>This lesson stays with primary ideas and does not attach a study it has not checked.</p>}
+      </section>
+    )}
+    {related.length > 0 && (
+      <section>
+        <h2>See also</h2>
+        <ul>
+          {related.map((item) => (
+            <li><a href={href(`/lifestyles/${item}/`)}>{item}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>

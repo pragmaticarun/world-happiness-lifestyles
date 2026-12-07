@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { plan } from '../data/plan';
+import { href } from '../lib/url';
+---
+<Base title="30-day plan" description="Four weeks: notice, connect, simplify, flourish. Printable. The streak stays on this device.">
+  <div class="wrap" data-pagefind-body data-plan-key="wow-plan">
+    <h1>Thirty days</h1>
+    <p class="lede">Notice, then connect, then simplify, then flourish. Each day has an adult, a teen, and a child version, plus a Chennai note.</p>
+    <p>
+      Ticks are saved only in this browser (local storage). Nothing is uploaded. Printing works without JavaScript.
+      The streak counts calendar days on which you ticked at least one practice, going backwards from today.
+    </p>
+    <p class="no-print">
+      <button type="button" class="btn" id="print-plan">Print checklist</button>
+      <button type="button" class="btn" id="clear-plan">Clear ticks on this device</button>
+      <span id="streak" class="note"></span>
+    </p>
+    <p>There is a separate <a href={href('/kids/plan/')}>kids’ 30-day plan</a>.</p>
+    {['Notice', 'Connect', 'Simplify', 'Flourish'].map((week) => (
+      <section>
+        <h2>{week}</h2>
+        {plan.filter((item) => item.week === week).map((item) => (
+          <article class="card plan-day" id={`day-${item.day}`}>
+            <label class="check-row">
+              <input type="checkbox" data-day={item.day} />
+              <span><strong>Day {item.day}. {item.title}</strong> · {item.minutes} · <a href={href(`/lifestyles/${item.slug}/`)}>{item.slug}</a></span>
+            </label>
+            <p><strong>Adult.</strong> {item.adult}</p>
+            <p><strong>Teen (about 16).</strong> {item.teen}</p>
+            <p><strong>Child (about 10).</strong> {item.kid}</p>
+            <p class="note"><strong>Chennai.</strong> {item.chennai}</p>
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</Base>
+<script>
+  import '../scripts/plan-run.ts';
+</script>

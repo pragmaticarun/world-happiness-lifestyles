@@ -1,0 +1,32 @@
+---
+import { href } from '../lib/url';
+const path = Astro.url.pathname;
+const links = [
+  ['Start', href('/start/')],
+  ['Map', href('/map/')],
+  ['Science', href('/science/')],
+  ['Compare', href('/compare/')],
+  ['Quiz', href('/quiz/')],
+  ['30 days', href('/plan/')],
+  ['Kids', href('/kids/')],
+  ['Search', href('/search/')],
+];
+---
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href={href('/')}>
+      <small>Ways of Well-Being</small>
+      Happiness lifestyles
+    </a>
+    <nav class="nav" aria-label="Primary">
+      {links.map(([label, to]) => (
+        <a href={to} aria-current={path.startsWith(to) ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <div class="toggles">
+      <button type="button" data-toggle="theme" aria-pressed="false">Theme</button>
+      <button type="button" data-toggle="motion" aria-pressed="true">Motion</button>
+      <button type="button" data-toggle="font" aria-pressed="false" title="Switch body text to Atkinson Hyperlegible">Type</button>
+    </div>
+  </div>
+</header>

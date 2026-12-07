@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+---
+<Base title="Search" description="Search the course on this device. No account and no tracking.">
+  <div class="wrap">
+    <h1>Search</h1>
+    <p class="lede">The index is built into the site. Your query is not sent anywhere.</p>
+    <form id="search-form" role="search">
+      <label for="q">Search lessons and cards</label>
+      <input class="search-field" id="q" name="q" type="search" autocomplete="off" />
+    </form>
+    <div id="search-status" class="note" aria-live="polite"></div>
+    <ul id="search-results" class="result-list"></ul>
+    <noscript>
+      <p>Search needs JavaScript to read the local index. You can still browse the <a href={href('/glossary/')}>glossary</a> and the <a href={href('/regions/')}>regions</a>.</p>
+    </noscript>
+  </div>
+</Base>
+<script>
+  const base = (document.documentElement.dataset.base || '/').replace(/\/$/, '');
+  const form = document.querySelector<HTMLFormElement>('#search-form');
+  const input = document.querySelector<HTMLInputElement>('#q');
+  const status = document.querySelector<HTMLElement>('#search-status');
+  const list = document.querySelector<HTMLElement>('#search-results');
+  let pagefind: { search: (q: string) => Promise<{ results: Array<{ data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }> }> } | null = null;
+
+  async function load() {
+    if (pagefind) return pagefind;
+    const mod = await import(/* @vite-ignore */ `${base}/pagefind/pagefind.js`);
+    pagefind = mod;
+    await mod.init?.();
+    return mod;
+  }
+
+  form?.addEventListener('submit', (event) => event.preventDefault());
+  let timer = 0;
+  input?.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => run(input.value.trim()), 200);
+  });
+
+  async function run(query: string) {
+    if (!list || !status) return;
+    list.innerHTML = '';
+    if (query.length < 2) {
+      status.textContent = 'Type at least two letters.';
+      return;
+    }
+    status.textContent = 'Searching…';
+    try {
+      const pf = await load();
+      const found = await pf.search(query);
+      status.textContent = `${found.results.length} result${found.results.length === 1 ? '' : 's'}.`;
+      for (const result of found.results.slice(0, 20)) {
+        const data = await result.data();
+        let url = data.url;
+        if (url.startsWith('/') && !url.startsWith(base)) url = base + url;
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = url;
+        a.className = 'card';
+        a.innerHTML = `<strong></strong><p class="note"></p>`;
+        a.querySelector('strong')!.textContent = data.meta?.title || url;
+        a.querySelector('p')!.textContent = data.excerpt?.replace(/<[^>]+>/g, '') || '';
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+    } catch {
+      status.textContent = 'The search index is not in this copy yet. It is created when the site is built.';
+    }
+  }
+</script>

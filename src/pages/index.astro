@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Motif from '../components/Motif.astro';
+import WorldMap from '../components/WorldMap.astro';
+import { regionList } from '../data/regions';
+import { href } from '../lib/url';
+---
+<Base
+  title="Ways of Well-Being"
+  description="An illustrated course on happiness lifestyles from around the world, written for a family in Chennai."
+>
+  <div class="wrap" data-pagefind-body>
+    <section class="hero">
+      <div>
+        <p class="kicker">A free illustrated course</p>
+        <h1>Ways of Well-Being</h1>
+        <p class="lede">
+          Happiness lifestyles from around the world — what the words meant at home, what the wellness industry did to them, and what a household in Chennai can actually try.
+        </p>
+        <p>
+          <a class="btn btn-primary" href={href('/start/')}>Start here</a>
+          {' '}
+          <a class="btn" href={href('/quiz/')}>Take the quiz</a>
+          {' '}
+          <a class="btn" href={href('/kids/')}>Kids’ track</a>
+        </p>
+      </div>
+      <div class="hero-art">
+        <Motif name="kolam" title="A kolam at the threshold" />
+      </div>
+    </section>
+    <section>
+      <h2>How the course is built</h2>
+      <div class="grid cols-3">
+        <a class="card" href={href('/science/')}>
+          <p class="kicker">Six short lessons</p>
+          <h3>The science</h3>
+          <p>What researchers mean by happiness, what moves it, and what the World Happiness Report does and does not say.</p>
+        </a>
+        <a class="card" href={href('/regions/')}>
+          <p class="kicker">About 200 entries</p>
+          <h3>The atlas</h3>
+          <p>Full lessons where the star sat in the plan, and an honest short card for every other word.</p>
+        </a>
+        <a class="card" href={href('/compare/')}>
+          <p class="kicker">Eight modules</p>
+          <h3>Across cultures</h3>
+          <p>Belonging, nature, enough, purpose, rest, the table, work, and getting through hard things.</p>
+        </a>
+        <a class="card" href={href('/map/')}>
+          <p class="kicker">No borders drawn</p>
+          <h3>The map</h3>
+          <p>Public-domain land shapes and dots for regions. Disputed lines are simply not there.</p>
+        </a>
+        <a class="card" href={href('/plan/')}>
+          <p class="kicker">Printable</p>
+          <h3>Thirty days</h3>
+          <p>Notice, connect, simplify, flourish. A streak that never leaves this browser.</p>
+        </a>
+        <a class="card" href={href('/glossary/')}>
+          <p class="kicker">Original scripts</p>
+          <h3>Glossary</h3>
+          <p>The word, the script, a pronunciation hint, and a flag if the meaning is contested.</p>
+        </a>
+      </div>
+    </section>
+    <section>
+      <h2>Regions</h2>
+      <div class="grid cols-3">
+        {regionList.map((region) => (
+          <a class="card" href={href(`/regions/${region.id}/`)}>
+            <h3>{region.short}</h3>
+            <p>{region.blurb}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section>
+      <h2>Where the dots sit</h2>
+      <WorldMap />
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,14 @@
+---
+interface Props {
+  flags?: Array<'commercialised' | 'contested' | 'sacred'>;
+}
+const names = {
+  commercialised: 'Commercialised',
+  contested: 'Contested',
+  sacred: 'Sacred · learn about',
+} as const;
+const { flags = [] } = Astro.props;
+---
+{flags.map((flag) => (
+  <span class="badge badge-flag">{names[flag]}</span>
+))}

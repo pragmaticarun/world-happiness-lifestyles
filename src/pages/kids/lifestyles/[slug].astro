@@ -1,0 +1,39 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Motif from '../../../components/Motif.astro';
+import CareBanner from '../../../components/CareBanner.astro';
+import { href } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  return lessons.map((lesson) => ({ params: { slug: lesson.id.replace(/\.mdx$/, '') } }));
+}
+const { slug } = Astro.params;
+const lesson = await getEntry('lessons', slug!);
+if (!lesson) throw new Error('Missing kids lesson');
+const kids = lesson.data.kids;
+---
+<Base title={kids.title} description={kids.intro}>
+  <article class="wrap prose" data-pagefind-body>
+    <p class="crumbs">
+      <a href={href('/kids/')}>Kids</a> /
+      {kids.title}
+    </p>
+    <p class="kicker">For about ages 8–12</p>
+    <h1>{kids.title}</h1>
+    <Motif name={lesson.data.motif} title={kids.title} />
+    <CareBanner care={lesson.data.care} sacredFlag={lesson.data.flags?.includes('sacred')} />
+    <p class="lede">{kids.intro}</p>
+    <h2>Try this</h2>
+    <p>{kids.tryThis}</p>
+    <h2>A story</h2>
+    <p>{kids.story}</p>
+    <h2>Draw</h2>
+    <p>{kids.draw}</p>
+    <p class="note">
+      Grown-up version: <a href={href(`/lifestyles/${slug}/`)}>{lesson.data.title}</a>.
+      The adult page has history and research. You do not have to read it.
+    </p>
+  </article>
+</Base>

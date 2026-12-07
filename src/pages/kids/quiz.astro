@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { kidsQuiz } from '../../data/quiz';
+import { href } from '../../lib/url';
+
+const lessons = await getCollection('lessons');
+const pool = lessons.map((lesson) => ({
+  slug: lesson.id.replace(/\.mdx$/, ''),
+  title: lesson.data.kids.title,
+  meaning: lesson.data.kids.intro,
+  quiz: lesson.data.quiz,
+  kids: true,
+}));
+---
+<Base title="Picture quiz" description="Eight picture questions for children. Nothing is saved.">
+  <div class="wrap">
+    <p class="crumbs"><a href={href('/kids/')}>Kids</a> / Picture quiz</p>
+    <h1>Picture quiz</h1>
+    <p class="lede">Eight questions. Pick the picture that sounds most like you. We do not keep your answers.</p>
+    <form id="quiz-form"></form>
+    <div id="quiz-out"></div>
+    <noscript>
+      <p>This quiz needs JavaScript. You can still open any story from the <a href={href('/kids/')}>kids’ track</a>.</p>
+    </noscript>
+  </div>
+  <script id="quiz-payload" type="application/json" set:html={JSON.stringify({ questions: kidsQuiz, pool, base: import.meta.env.BASE_URL, kids: true })}></script>
+  <script>
+    import '../../scripts/quiz-run.ts';
+  </script>
+</Base>

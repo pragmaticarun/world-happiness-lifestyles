@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import WorldMap from '../components/WorldMap.astro';
+---
+<Base title="Map" description="A border-free world map of the course regions, from public-domain Natural Earth data.">
+  <div class="wrap" data-pagefind-body>
+    <h1>Map</h1>
+    <p class="lede">Land only. Dots are chapters of this course, not countries and not claims.</p>
+    <WorldMap />
+  </div>
+</Base>

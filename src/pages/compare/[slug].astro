@@ -1,0 +1,74 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Motif from '../../components/Motif.astro';
+import Radar from '../../components/Radar.astro';
+import { cards } from '../../data/cards';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const items = await getCollection('comparisons');
+  return items.map((item) => ({ params: { slug: item.id } }));
+}
+
+const axes = ['community', 'nature', 'contentment', 'purpose', 'rest', 'food', 'work'] as const;
+const { slug } = Astro.params;
+const item = await getEntry('comparisons', slug!);
+if (!item) throw new Error('Missing comparison');
+const { Content } = await render(item);
+const lessons = await getCollection('lessons');
+
+const rows = item.data.members.map((member) => {
+  const lesson = lessons.find((l) => l.id.replace(/\.mdx$/, '') === member);
+  const card = cards.find((c) => c.slug === member);
+  const scores = lesson?.data.scores ?? card?.scores;
+  const title = lesson?.data.title ?? card?.title ?? member;
+  return { member, title, scores };
+});
+
+const present = rows.filter((row) => row.scores);
+const average = axes.map((axis) => {
+  if (!present.length) return 0;
+  const total = present.reduce((sum, row) => sum + (row.scores?.[axis] ?? 0), 0);
+  return Math.round((total / present.length) * 10) / 10;
+});
+---
+<Base title={item.data.title} description={item.data.summary}>
+  <article class="wrap prose" data-pagefind-body>
+    <p class="crumbs"><a href={href('/compare/')}>Comparisons</a> / {item.data.title}</p>
+    <div class="glance">
+      <Motif name={item.data.motif} title={item.data.title} />
+      <div>
+        <p class="kicker">Cross-cultural module</p>
+        <h1>{item.data.title}</h1>
+        <p class="lede">{item.data.question}</p>
+      </div>
+    </div>
+    <Content />
+    <h2>An editorial picture, not a dataset</h2>
+    <p>
+      Each member was given a score from 1 to 5 on seven themes by the course author. The radar is the average of those judgements. It is here so you can see the shape of the comparison. It is not a survey.
+    </p>
+    <Radar
+      values={average}
+      labels={['Community', 'Nature', 'Enough', 'Purpose', 'Rest', 'Food', 'Work']}
+      caption="Editorial average only. Not data from any study."
+    />
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          {axes.map((axis) => <th>{axis}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td><a href={href(`/lifestyles/${row.member}/`)}>{row.title}</a></td>
+            {axes.map((axis) => <td>{row.scores ? row.scores[axis] : '—'}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </article>
+</Base>

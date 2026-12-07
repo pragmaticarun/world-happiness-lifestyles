@@ -1,0 +1,17 @@
+---
+interface Props {
+  grade?: 'A' | 'B' | 'C' | 'D' | null;
+}
+const labels = {
+  A: 'A · strong evidence',
+  B: 'B · moderate evidence',
+  C: 'C · limited evidence',
+  D: 'D · contested',
+} as const;
+const { grade } = Astro.props;
+---
+{grade ? (
+  <span class={`badge badge-${grade}`}>{labels[grade]}</span>
+) : (
+  <span class="badge badge-plain">Not yet graded</span>
+)}

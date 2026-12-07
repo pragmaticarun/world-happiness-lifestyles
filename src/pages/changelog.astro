@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { changes } from '../data/changelog';
+import { href } from '../lib/url';
+---
+<Base title="What's new" description="A changelog for the course.">
+  <article class="wrap prose" data-pagefind-body>
+    <h1>What's new</h1>
+    <p class="lede">The course is meant to be maintained. This page is the record. A small feed lives at <a href={href('/feed.xml')}>feed.xml</a>.</p>
+    {changes.map((change) => (
+      <section>
+        <h2>{change.title}</h2>
+        <p class="note">{change.date}</p>
+        <p>{change.body}</p>
+      </section>
+    ))}
+  </article>
+</Base>
