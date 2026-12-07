@@ -16,58 +16,64 @@ import { href } from '../lib/url';
       <p>Search needs JavaScript to read the local index. You can still browse the <a href={href('/glossary/')}>glossary</a> and the <a href={href('/regions/')}>regions</a>.</p>
     </noscript>
   </div>
-</Base>
-<script>
-  const base = (document.documentElement.dataset.base || '/').replace(/\/$/, '');
-  const form = document.querySelector<HTMLFormElement>('#search-form');
-  const input = document.querySelector<HTMLInputElement>('#q');
-  const status = document.querySelector<HTMLElement>('#search-status');
-  const list = document.querySelector<HTMLElement>('#search-results');
-  let pagefind: { search: (q: string) => Promise<{ results: Array<{ data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }> }> } | null = null;
-
-  async function load() {
-    if (pagefind) return pagefind;
-    const mod = await import(/* @vite-ignore */ `${base}/pagefind/pagefind.js`);
-    pagefind = mod;
-    await mod.init?.();
-    return mod;
-  }
-
-  form?.addEventListener('submit', (event) => event.preventDefault());
-  let timer = 0;
-  input?.addEventListener('input', () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => run(input.value.trim()), 200);
-  });
-
-  async function run(query: string) {
-    if (!list || !status) return;
-    list.innerHTML = '';
-    if (query.length < 2) {
-      status.textContent = 'Type at least two letters.';
-      return;
-    }
-    status.textContent = 'Searching…';
-    try {
-      const pf = await load();
-      const found = await pf.search(query);
-      status.textContent = `${found.results.length} result${found.results.length === 1 ? '' : 's'}.`;
-      for (const result of found.results.slice(0, 20)) {
-        const data = await result.data();
-        let url = data.url;
-        if (url.startsWith('/') && !url.startsWith(base)) url = base + url;
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = url;
-        a.className = 'card';
-        a.innerHTML = `<strong></strong><p class="note"></p>`;
-        a.querySelector('strong')!.textContent = data.meta?.title || url;
-        a.querySelector('p')!.textContent = data.excerpt?.replace(/<[^>]+>/g, '') || '';
-        li.appendChild(a);
-        list.appendChild(li);
+  <script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
+    (function () {
+      var root = String(base || '/').replace(/\/$/, '');
+      var form = document.querySelector('#search-form');
+      var input = document.querySelector('#q');
+      var status = document.querySelector('#search-status');
+      var list = document.querySelector('#search-results');
+      var pagefind = null;
+      function load() {
+        if (pagefind) return Promise.resolve(pagefind);
+        return import(root + '/pagefind/pagefind.js').then(function (mod) {
+          pagefind = mod;
+          return mod.init ? mod.init().then(function () { return mod; }) : mod;
+        });
       }
-    } catch {
-      status.textContent = 'The search index is not in this copy yet. It is created when the site is built.';
-    }
-  }
-</script>
+      if (form) form.addEventListener('submit', function (event) { event.preventDefault(); });
+      var timer = 0;
+      if (input) {
+        input.addEventListener('input', function () {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(function () { run(input.value.trim()); }, 200);
+        });
+      }
+      function run(query) {
+        if (!list || !status) return;
+        list.innerHTML = '';
+        if (query.length < 2) {
+          status.textContent = 'Type at least two letters.';
+          return;
+        }
+        status.textContent = 'Searching…';
+        load().then(function (pf) {
+          return pf.search(query);
+        }).then(function (found) {
+          status.textContent = found.results.length + ' result' + (found.results.length === 1 ? '' : 's') + '.';
+          return Promise.all(found.results.slice(0, 20).map(function (result) {
+            return result.data().then(function (data) {
+              var url = data.url;
+              if (url.charAt(0) === '/' && url.indexOf(root) !== 0) url = root + url;
+              var li = document.createElement('li');
+              var a = document.createElement('a');
+              a.href = url;
+              a.className = 'card';
+              var strong = document.createElement('strong');
+              strong.textContent = (data.meta && data.meta.title) || url;
+              var p = document.createElement('p');
+              p.className = 'note';
+              p.textContent = String(data.excerpt || '').replace(/<[^>]+>/g, '');
+              a.appendChild(strong);
+              a.appendChild(p);
+              li.appendChild(a);
+              list.appendChild(li);
+            });
+          }));
+        }).catch(function () {
+          status.textContent = 'The search index is not in this copy yet. It is created when the site is built.';
+        });
+      }
+    })();
+  </script>
+</Base>

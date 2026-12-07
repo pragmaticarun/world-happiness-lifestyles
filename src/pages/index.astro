@@ -1,9 +1,15 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Motif from '../components/Motif.astro';
 import WorldMap from '../components/WorldMap.astro';
+import { cards } from '../data/cards';
 import { regionList } from '../data/regions';
 import { href } from '../lib/url';
+
+const lessons = await getCollection('lessons');
+const lessonSlugs = new Set(lessons.map((lesson) => lesson.id.replace(/\.mdx$/, '')));
+const catalogue = lessons.length + cards.filter((card) => !lessonSlugs.has(card.slug)).length;
 ---
 <Base
   title="Ways of Well-Being"
@@ -38,7 +44,7 @@ import { href } from '../lib/url';
           <p>What researchers mean by happiness, what moves it, and what the World Happiness Report does and does not say.</p>
         </a>
         <a class="card" href={href('/regions/')}>
-          <p class="kicker">About 200 entries</p>
+          <p class="kicker">{catalogue} entries</p>
           <h3>The atlas</h3>
           <p>Full lessons where the star sat in the plan, and an honest short card for every other word.</p>
         </a>

@@ -8,11 +8,11 @@ import { href } from '../../lib/url';
     <p class="crumbs"><a href={href('/kids/')}>Kids</a> / 30 days</p>
     <h1>Thirty days for kids</h1>
     <p class="lede">Short, kind, and doable after school. A grown-up should be nearby for walks and for anything hot.</p>
-    <p class="no-print">
+    <div class="no-print plan-actions">
       <button type="button" class="btn" id="print-plan">Print</button>
       <button type="button" class="btn" id="clear-plan">Clear ticks</button>
       <span id="streak" class="note"></span>
-    </p>
+    </div>
     <ol>
       {kidsPlan.map((item) => (
         <li class="card plan-day">
@@ -26,7 +26,7 @@ import { href } from '../../lib/url';
       ))}
     </ol>
   </div>
+  <script>
+    import '../../scripts/plan-run.ts';
+  </script>
 </Base>
-<script>
-  import '../../scripts/plan-run.ts';
-</script>

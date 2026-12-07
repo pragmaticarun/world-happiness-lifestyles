@@ -11,11 +11,11 @@ import { href } from '../lib/url';
       Ticks are saved only in this browser (local storage). Nothing is uploaded. Printing works without JavaScript.
       The streak counts calendar days on which you ticked at least one practice, going backwards from today.
     </p>
-    <p class="no-print">
+    <div class="no-print plan-actions">
       <button type="button" class="btn" id="print-plan">Print checklist</button>
       <button type="button" class="btn" id="clear-plan">Clear ticks on this device</button>
       <span id="streak" class="note"></span>
-    </p>
+    </div>
     <p>There is a separate <a href={href('/kids/plan/')}>kids’ 30-day plan</a>.</p>
     {['Notice', 'Connect', 'Simplify', 'Flourish'].map((week) => (
       <section>
@@ -35,7 +35,7 @@ import { href } from '../lib/url';
       </section>
     ))}
   </div>
+  <script>
+    import '../scripts/plan-run.ts';
+  </script>
 </Base>
-<script>
-  import '../scripts/plan-run.ts';
-</script>
