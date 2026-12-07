@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { regionList } from '../../data/regions';
+import { cards } from '../../data/cards';
+import { href } from '../../lib/url';
+
+export function getStaticPaths() {
+  return regionList.map((region) => ({ params: { slug: region.id } }));
+}
+
+const { slug } = Astro.params;
+const region = regionList.find((item) => item.id === slug);
+if (!region) throw new Error('Unknown region');
+
+const lessons = (await getCollection('lessons')).filter(
+  (lesson) => lesson.data.region === region.id || lesson.data.alsoRegions?.includes(region.id),
+);
+const lessonSlugs = new Set(lessons.map((lesson) => lesson.id.replace(/\.mdx$/, '')));
+const regionCards = cards.filter(
+  (card) =>
+    !lessonSlugs.has(card.slug) &&
+    (card.region === region.id || card.alsoRegions?.includes(region.id)),
+);
+---
+<Base title={region.name} description={region.blurb}>
+  <div class="wrap" data-pagefind-body>
+    <p class="crumbs"><a href={href('/regions/')}>Regions</a> / {region.name}</p>
+    <h1>{region.name}</h1>
+    <p class="lede">{region.blurb}</p>
+    <h2>Full lessons</h2>
+    {lessons.length === 0 && <p>Lessons for this region are on the way. The cards below are already readable.</p>}
+    <div class="grid cols-2">
+      {lessons
+        .sort((a, b) => a.data.title.localeCompare(b.data.title))
+        .map((lesson) => (
+          <a class="card region-tint" style={`--tint:${region.id === 'south-asia' ? '#e9a23b' : '#2f6f5e'}`} href={href(`/lifestyles/${lesson.id.replace(/\.mdx$/, '')}/`)}>
+            <p class="kicker">Lesson · {lesson.data.evidence}</p>
+            <h3>{lesson.data.title}</h3>
+            <p>{lesson.data.meaning}</p>
+          </a>
+        ))}
+    </div>
+    <h2>Short cards</h2>
+    <div class="grid cols-2">
+      {regionCards
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map((card) => (
+          <a class="card" href={href(`/lifestyles/${card.slug}/`)}>
+            <p class="kicker">Card{card.flags?.length ? ` · ${card.flags.join(', ')}` : ''}</p>
+            <h3>{card.title}</h3>
+            <p>{card.meaning}</p>
+          </a>
+        ))}
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,42 @@
+---
+import map from '../generated/worldmap.json';
+import { href } from '../lib/url';
+
+interface Props {
+  linked?: boolean;
+}
+const { linked = true } = Astro.props;
+---
+<div class="map-wrap">
+  <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-labelledby="map-title map-desc">
+    <title id="map-title">World map of course regions</title>
+    <desc id="map-desc">
+      A land outline from public-domain Natural Earth data. No country borders are drawn.
+      Dots mark regions of the course, not territories or disputed boundaries.
+    </desc>
+    <path class="land" d={map.landPath} />
+    {map.regions.map((region) => (
+      <a class="map-pin-link rise" href={href(`/regions/${region.slug}/`)} aria-label={region.name}>
+        <title>{region.name}</title>
+        <circle class="map-pin" cx={region.x} cy={region.y} r="8" />
+      </a>
+    ))}
+    <a class="map-pin-link" href={href('/lifestyles/thirukkural/')} aria-label="Chennai, Tamil Nadu thread">
+      <title>Chennai</title>
+      <circle cx={map.chennai.x} cy={map.chennai.y} r="5" fill="#7a4e0d" />
+    </a>
+  </svg>
+</div>
+{linked && (
+  <ul>
+    {map.regions.map((region) => (
+      <li><a href={href(`/regions/${region.slug}/`)}>{region.name}</a></li>
+    ))}
+    <li><a href={href('/lifestyles/thirukkural/')}>Chennai — Tamil Nadu thread</a></li>
+  </ul>
+)}
+<p class="note">
+  Land shapes only, from Natural Earth 1:110m via the <code>world-atlas</code> package (public domain).
+  No borders are drawn, so no disputed line is either. Dots are course regions, not claims.
+  The list under the map is the same set of links, for anyone not using the picture.
+</p>

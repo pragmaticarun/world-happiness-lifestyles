@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+---
+<Base title="Page not found" description="That page is not in the course.">
+  <div class="wrap">
+    <h1>That page is not here</h1>
+    <p><a href={href('/')}>Back to the start</a> or try the <a href={href('/glossary/')}>glossary</a>.</p>
+  </div>
+</Base>

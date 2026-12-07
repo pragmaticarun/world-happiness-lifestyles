@@ -1,0 +1,18 @@
+---
+interface Props {
+  care?: 'sacred' | 'religious';
+  sacredFlag?: boolean;
+}
+const { care, sacredFlag } = Astro.props;
+const sacred = care === 'sacred' || sacredFlag;
+---
+{sacred && (
+  <div class="banner sacred">
+    <strong>Learn about, not take.</strong> This page introduces a living tradition in the way public sources describe it. It is not an invitation to copy a ceremony, and it is not a how-to. Teachers from the community are the authority.
+  </div>
+)}
+{care === 'religious' && !sacred && (
+  <div class="banner">
+    <strong>A religious practice, explained in its own context.</strong> If a secular version is mentioned, it is labelled as an adaptation. It is not the tradition itself.
+  </div>
+)}

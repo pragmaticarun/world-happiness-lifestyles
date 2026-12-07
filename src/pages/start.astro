@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+---
+<Base title="Start here" description="How to use the course, how evidence is graded, and a note on respect.">
+  <article class="wrap prose" data-pagefind-body>
+    <h1>Start here</h1>
+    <p class="lede">Read this once. It is the contract the rest of the site tries to keep.</p>
+    <h2>Who it is for</h2>
+    <p>
+      The course is in English, with terms in their own scripts. A running thread is written from Chennai: heat, flats, filter coffee, the Thirukkural, kolam, Besant Nagar, Guindy, Pallikaranai. It assumes a household with a teenager of about sixteen and a child of about ten. If that is not your household, the adult practices still stand.
+    </p>
+    <p>
+      There is a separate <a href={href('/kids/')}>kids’ track</a> for roughly ages 8–12, with its own picture quiz and its own 30-day plan. Main lessons also keep a family box, so a teenager is not pushed into the children’s version.
+    </p>
+    <h2>How a lesson works</h2>
+    <p>Each full lesson tries to do eleven things, in order:</p>
+    <ol>
+      <li>At a glance: the word, a pronunciation hint, an evidence badge.</li>
+      <li>Where it came from.</li>
+      <li>The core ideas, without a slogan.</li>
+      <li>What marketing or tourism changed. The original and the export sit side by side.</li>
+      <li>What research actually says, including when the answer is “almost nothing directly”.</li>
+      <li>A few small practices, with a time cost.</li>
+      <li>A Chennai adaptation: dawn and dusk, monsoon months, small spaces, low cost.</li>
+      <li>A family version: everyone, the teenager, the ten-year-old.</li>
+      <li>Three prompts and a one-week try.</li>
+      <li>Neighbours in other cultures.</li>
+      <li>Sources, primary and in-culture first where we have them.</li>
+    </ol>
+    <p>Entries without a full lesson are short cards. They are labelled as cards. Promoting one is a single new file — see the README.</p>
+    <h2>Evidence grades</h2>
+    <ul>
+      <li><strong>A, strong.</strong> Meta-analyses or randomised trials on the practice itself. Very few lifestyle words earn this. Gratitude drills and some meditation programmes come closer than “hygge”.</li>
+      <li><strong>B, moderate.</strong> Serious observational studies, or a plausible mechanism with some clinical literature, but not a settled trial of the named tradition.</li>
+      <li><strong>C, limited.</strong> The source is cultural, historical or anecdotal. That is not an insult. Most of the world’s wisdom is grade C, and it can still be worth living.</li>
+      <li><strong>D, contested.</strong> A popular claim has run ahead of the evidence: Blue Zone ages, the ikigai Venn diagram, the happiness pie.</li>
+    </ul>
+    <p>A grade is about the claim, not about the people. Danes are not a grade. A grade never means “do not value this”.</p>
+    <h2>Respect</h2>
+    <p>
+      Indigenous and ceremonial traditions — Aboriginal, Māori, Lakota, Diné, Hawaiian, Andean and others marked on the page — are introduced as <strong>learn about, not take</strong>. There is no sequence for a ceremony, no sacred image, and no “five steps”. Where we can, we point to authors from the community. Where we cannot, we say the community’s teachers are the authority and this page is only a signpost.
+    </p>
+    <p>
+      Religious practices are explained inside their religions. A secular version is labelled an adaptation. It is not a simplification of the real thing. It is a different thing.
+    </p>
+    <p>
+      The course refuses national stereotypes. Finland’s place on a happiness table is not caused by saunas. Costa Rica’s rank is not caused by a greeting. India’s rank is not a verdict on your family. Words travel, and marketing helps them travel badly. Each lesson tries to say which version you are meeting.
+    </p>
+    <h2>What “untranslatable” gets wrong</h2>
+    <p>
+      A word can be rich and still translatable into a paragraph. Calling it untranslatable usually means a publisher wanted mystery. This site uses paragraphs. It also keeps the original script, because the paragraph is not a replacement for the word as its speakers use it.
+    </p>
+    <h2>Nothing is stored on a server</h2>
+    <p>
+      There are no accounts, cookies or analytics. The theme, the typeface choice, the motion switch and the 30-day ticks live in this browser’s local storage, on this device only. The quiz forgets you when you leave. Search is a static index built with Pagefind. It does not phone home.
+    </p>
+    <p>
+      Motion is off if your system asks for reduced motion, and you can switch it off anyway. The Type button switches body text to Atkinson Hyperlegible, which was designed for readers with low vision. The base size is already 18 pixels. Browser zoom still works.
+    </p>
+    <p><a class="btn btn-primary" href={href('/science/hedonic-eudaimonic/')}>Begin with the science</a></p>
+  </article>
+</Base>

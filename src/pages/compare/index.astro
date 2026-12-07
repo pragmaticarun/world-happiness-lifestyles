@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/url';
+const items = (await getCollection('comparisons')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Comparisons" description="Eight cross-cultural modules with editorial charts, clearly marked as judgement.">
+  <div class="wrap" data-pagefind-body>
+    <h1>Across cultures</h1>
+    <p class="lede">
+      The same human problem, several histories. Charts on these pages are the author’s editorial scores from 1 to 5, not measurements.
+    </p>
+    <div class="grid cols-2">
+      {items.map((item) => (
+        <a class="card" href={href(`/compare/${item.id}/`)}>
+          <p class="kicker">Comparison {item.data.order}</p>
+          <h2>{item.data.title}</h2>
+          <p>{item.data.question}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

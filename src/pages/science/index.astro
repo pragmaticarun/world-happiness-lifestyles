@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/url';
+const lessons = (await getCollection('science')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="The science of well-being" description="Six short lessons on what happiness research can and cannot say.">
+  <div class="wrap" data-pagefind-body>
+    <h1>The science of well-being</h1>
+    <p class="lede">Six short lessons. They are the ruler the lifestyle pages try not to bend.</p>
+    <ol class="grid">
+      {lessons.map((lesson) => (
+        <li>
+          <a class="card" href={href(`/science/${lesson.id}/`)}>
+            <p class="kicker">Lesson {lesson.data.order}</p>
+            <h2>{lesson.data.title}</h2>
+            <p>{lesson.data.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>

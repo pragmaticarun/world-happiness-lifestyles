@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { href } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const full = title.includes('Ways of Well-Being') ? title : `${title} · Ways of Well-Being`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var motion = localStorage.getItem('wow-motion');
+          var theme = localStorage.getItem('wow-theme');
+          var font = localStorage.getItem('wow-font');
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          root.dataset.motion = motion || (reduce ? 'off' : 'on');
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+          if (font === 'atkinson') root.dataset.font = 'atkinson';
+          root.dataset.base = base;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import '../scripts/prefs.ts';
+    </script>
+  </body>
+</html>

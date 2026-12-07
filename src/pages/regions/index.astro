@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { regionList } from '../../data/regions';
+import { href } from '../../lib/url';
+---
+<Base title="Regions" description="Twelve regional units plus philosophy and modern movements.">
+  <div class="wrap" data-pagefind-body>
+    <h1>The atlas</h1>
+    <p class="lede">Every place in the course. Full lessons sit beside short cards you can grow later.</p>
+    <div class="grid cols-3">
+      {regionList.map((region) => (
+        <a class="card" href={href(`/regions/${region.id}/`)}>
+          <p class="kicker">{region.mapped ? 'Region' : 'Unit'}</p>
+          <h2>{region.name}</h2>
+          <p>{region.blurb}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

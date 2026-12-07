@@ -1,0 +1,37 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Motif from '../../components/Motif.astro';
+import WhrChart from '../../components/WhrChart.astro';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('science');
+  return lessons.map((lesson) => ({ params: { slug: lesson.id } }));
+}
+const { slug } = Astro.params;
+const lesson = await getEntry('science', slug!);
+if (!lesson) throw new Error('Missing science lesson');
+const { Content } = await render(lesson);
+---
+<Base title={lesson.data.title} description={lesson.data.summary}>
+  <article class="wrap prose" data-pagefind-body>
+    <p class="crumbs"><a href={href('/science/')}>Science</a> / {lesson.data.title}</p>
+    <div class="glance">
+      <Motif name={lesson.data.motif} title={lesson.data.title} />
+      <div>
+        <p class="kicker">Science of well-being</p>
+        <h1>{lesson.data.title}</h1>
+        <p class="lede">{lesson.data.summary}</p>
+      </div>
+    </div>
+    <Content />
+    {slug === 'world-happiness-report' && <WhrChart />}
+    <h2>Sources</h2>
+    <ul>
+      {lesson.data.sources.map((source) => (
+        <li>{source.href ? <a href={source.href}>{source.citation}</a> : source.citation}</li>
+      ))}
+    </ul>
+  </article>
+</Base>
